@@ -1,0 +1,39 @@
+import * as anchor from "@coral-xyz/anchor";
+
+async function main() {
+
+  const provider = anchor.AnchorProvider.env();
+  anchor.setProvider(provider);
+
+  const program = anchor.workspace.contador;
+
+  const cuenta = anchor.web3.Keypair.generate();
+
+  // Inicializar contador
+  await program.methods.initialize()
+    .accounts({
+      contador: cuenta.publicKey,
+      usuario: provider.wallet.publicKey,
+      systemProgram: anchor.web3.SystemProgram.programId,
+    })
+    .signers([cuenta])
+    .rpc();
+
+  console.log("Contador inicializado");
+
+  // Incrementar contador
+  await program.methods.incrementar()
+    .accounts({
+      contador: cuenta.publicKey,
+    })
+    .rpc();
+
+  console.log("Contador incrementado");
+
+  // Leer contador
+  const data = await program.account.contador.fetch(cuenta.publicKey);
+
+  console.log("Valor del contador:", data.valor);
+}
+
+main();
